@@ -6,30 +6,46 @@
 
 .page-header {
   h1 {
-    font-size: 28px;
-    font-weight: 600;
-    margin-bottom: 8px;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
   }
   p {
-    color: var(--text-secondary);
-    font-size: 15px;
+    color: var(--text-secondary, #64748b);
+    font-size: 14px;
+    margin: 0;
   }
+}
+
+.btn-primary, .btn-assign {
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #00b4d8;
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .action-message {
   padding: 12px 16px;
-  background-color: var(--primary-light);
-  color: var(--primary);
+  background-color: #e0f2fe;
+  color: #0369a1;
   border-radius: 8px;
   font-weight: 500;
 }
 
+.action-message.error {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
 .card {
-  background: var(--surface);
+  background: var(--surface, #ffffff);
   border-radius: 16px;
-  box-shadow: 0 4px 20px var(--shadow);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
   padding: 24px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border, #e2e8f0);
 }
 
 .users-table-container {
@@ -43,25 +59,60 @@
 
   th {
     padding: 12px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-secondary);
-    font-weight: 500;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    color: var(--text-secondary, #64748b);
+    font-weight: 600;
+    font-size: 0.85rem;
   }
 
   td {
-    padding: 16px 12px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-primary);
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    color: var(--text-primary, #0f172a);
+    font-size: 0.9rem;
   }
+}
 
-  tr:last-child td {
-    border-bottom: none;
-  }
+.role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-  .empty-state {
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 32px;
-    font-style: italic;
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.chip-remove {
+  border: none;
+  background: transparent;
+  color: #0369a1;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0;
+}
+
+.assign-box {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  select {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.82rem;
   }
+}
+
+.empty-role {
+  color: #94a3b8;
+  font-size: 0.8rem;
 }
