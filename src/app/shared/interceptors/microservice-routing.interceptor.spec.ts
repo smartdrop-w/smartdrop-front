@@ -46,9 +46,10 @@ describe('microserviceRoutingInterceptor', () => {
     });
   });
 
-  it('should not rewrite to HTTP Azure ports when page protocol is HTTPS', () => {
-    const url = `${MONOLITH_API_URL}/api/v1/finance/wallet/user/1`;
-    expect(resolveMicroserviceUrl(url, 'https:')).toBe(url);
+  it('should rewrite to same-origin relative path for Netlify proxy when page protocol is HTTPS', () => {
+    const path = '/api/v1/finance/wallet/user/1';
+    const url = `${MONOLITH_API_URL}${path}`;
+    expect(resolveMicroserviceUrl(url, 'https:')).toBe(path);
   });
 
   it('should leave external URLs untouched', () => {

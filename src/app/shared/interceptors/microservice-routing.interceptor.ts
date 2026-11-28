@@ -14,13 +14,14 @@ const MICROSERVICE_PORT_RULES: ReadonlyArray<{ prefixes: readonly string[]; port
 
 /**
  * Resolves a monolithic API URL to the corresponding Azure microservice URL by path prefix.
- * Skips rewriting on HTTPS pages to prevent browser Mixed Content blocks against HTTP VM ports.
+ * On HTTP (local dev), routes directly to Azure VM ports (8081-8085).
+ * On HTTPS (Netlify production), rewrites to same-origin relative /api/... paths handled by netlify.toml proxy.
  */
 export function resolveMicroserviceUrl(
   url: string,
   protocol: string = typeof window !== 'undefined' ? window.location.protocol : 'http:'
 ): string {
-  if (!USE_AZURE_MICROSERVICES || protocol !== 'http:' || !url.startsWith(MONOLITH_API_URL)) {
+  if (!USE_AZURE_MICROSERVICES || !url.startsWith(MONOLITH_API_URL)) {
     return url;
   }
 
@@ -29,7 +30,15 @@ export function resolveMicroserviceUrl(
     rule.prefixes.some((prefix) => path.startsWith(prefix))
   );
 
-  return match ? `${AZURE_VM_HOST}:${match.port}${path}` : url;
+  if (!match) {
+    return url;
+  }
+
+  if (protocol === 'https:') {
+    return path;
+  }
+
+  return `${AZURE_VM_HOST}:${match.port}${path}`;
 }
 
 /**
