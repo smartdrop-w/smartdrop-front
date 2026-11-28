@@ -1,7 +1,7 @@
 @import '../login/login.css';
 
 .action-message {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   padding: 12px;
   background-color: rgba(0, 180, 219, 0.1);
   color: #0083b0;
@@ -16,8 +16,98 @@
   color: #dc2626;
 }
 
+.sandbox-inbox {
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px dashed #0284c7;
+  background: #f0f9ff;
+}
+
+.inbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inbox-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0369a1;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.inbox-timer {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.inbox-timer.expired {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.inbox-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otp-display {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: #0f172a;
+}
+
+.btn-use-code {
+  border: 1px solid #0284c7;
+  background: #ffffff;
+  color: #0284c7;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-use-code:hover {
+  background: #e0f2fe;
+}
+
+.inbox-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.btn-resend {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-resend:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
 input[type="text"] {
   text-align: center;
   font-size: 1.5rem;
   letter-spacing: 5px;
+  padding-left: 16px;
+  padding-right: 16px;
 }

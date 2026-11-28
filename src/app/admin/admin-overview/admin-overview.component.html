@@ -1,0 +1,110 @@
+<div class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ language.text('Admin Operations Control Center', 'Centro de Control Operativo (Admin Ops)') }}</h1>
+      <p>{{ language.text(
+        'Platform-wide supervision across all 5 SmartDrop microservices.',
+        'Supervisión transversal en tiempo real sobre los 5 microservicios de SmartDrop.'
+      ) }}</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="loadOverview()" [disabled]="isLoading">
+      {{ isLoading ? language.text('Refreshing...', 'Actualizando...') : language.text('Refresh KPIs', 'Actualizar KPIs') }}
+    </button>
+  </header>
+
+  <section class="kpi-grid">
+    <a class="kpi-card" routerLink="/app/admin/users">
+      <span class="kpi-label">{{ language.text('IAM Users', 'Usuarios IAM') }}</span>
+      <strong class="kpi-value">{{ kpis.users }}</strong>
+      <small>{{ language.text('Manage RBAC roles ->', 'Gestionar roles RBAC ->') }}</small>
+    </a>
+    <a class="kpi-card" routerLink="/app/admin/fleet">
+      <span class="kpi-label">{{ language.text('Tanks / Sensors', 'Tanques / Sensores') }}</span>
+      <strong class="kpi-value">{{ kpis.tanks }} / {{ kpis.sensors }}</strong>
+      <small>{{ language.text('IoT telemetry & thresholds ->', 'Telemetría y umbrales ->') }}</small>
+    </a>
+    <a class="kpi-card" routerLink="/app/admin/incidents">
+      <span class="kpi-label">{{ language.text('Open Tickets / Incidents', 'Tickets / Incidentes Activos') }}</span>
+      <strong class="kpi-value">{{ kpis.openTickets }} / {{ kpis.openIncidents }}</strong>
+      <small>{{ language.text('Triage & resolve ->', 'Atender y resolver ->') }}</small>
+    </a>
+    <a class="kpi-card" routerLink="/app/admin/incidents">
+      <span class="kpi-label">{{ language.text('Unresolved Alerts', 'Alertas Sin Resolver') }}</span>
+      <strong class="kpi-value">{{ kpis.unresolvedAlerts }}</strong>
+      <small>{{ language.text('Critical queue ->', 'Bandeja crítica ->') }}</small>
+    </a>
+    <a class="kpi-card" routerLink="/app/admin/operations">
+      <span class="kpi-label">{{ language.text('Logistics Routes', 'Rutas Logísticas') }}</span>
+      <strong class="kpi-value">{{ kpis.routes }}</strong>
+      <small>{{ language.text('Dispatch & carriers ->', 'Despacho y transportistas ->') }}</small>
+    </a>
+    <a class="kpi-card" routerLink="/app/admin/operations">
+      <span class="kpi-label">{{ language.text('SaaS Plans', 'Planes SaaS') }}</span>
+      <strong class="kpi-value">{{ kpis.plans }}</strong>
+      <small>{{ language.text('Catalog & audit logs ->', 'Catálogo y auditoría ->') }}</small>
+    </a>
+  </section>
+
+  <section class="tools-grid">
+    <div class="card">
+      <h2>{{ language.text('Security Driver QA-06: Live JWT Validator', 'Seguridad QA-06: Validador JWT en Vivo') }}</h2>
+      <p class="card-desc">{{ language.text(
+        'Calls POST /api/iam/auth/validate-token to inspect signature, expiry, and RBAC claims.',
+        'Invoca POST /api/iam/auth/validate-token para verificar firma, vigencia y roles RBAC.'
+      ) }}</p>
+      <div class="form-group">
+        <label>Bearer JWT</label>
+        <textarea rows="3" [(ngModel)]="tokenToValidate" placeholder="eyJhbGciOi..."></textarea>
+      </div>
+      <button type="button" class="btn-primary" (click)="validateJwt()" [disabled]="isValidatingJwt">
+        {{ isValidatingJwt ? language.text('Validating...', 'Validando...') : language.text('Validate Token', 'Validar Token') }}
+      </button>
+      <div class="status-box error" *ngIf="jwtError">{{ jwtError }}</div>
+      <div class="result-box" *ngIf="jwtValidationResult">
+        <p><strong>Valid:</strong> {{ jwtValidationResult.valid }} | <strong>User ID:</strong> {{ jwtValidationResult.userId }}</p>
+        <p><strong>Subject:</strong> {{ jwtValidationResult.username }}</p>
+        <p><strong>Roles:</strong> {{ (jwtValidationResult.roles || []).join(', ') }}</p>
+        <p><strong>Message:</strong> {{ jwtValidationResult.message }}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>{{ language.text('Analytics Driver QA-02: Alert Strategy Sandbox', 'Analítica QA-02: Evaluador Strategy') }}</h2>
+      <p class="card-desc">{{ language.text(
+        'Calls POST /api/v1/analytics/alerts/evaluate to dispatch NightLeakDetection or ThermalExcursion.',
+        'Invoca POST /api/v1/analytics/alerts/evaluate para ejecutar NightLeakDetection o ThermalExcursion.'
+      ) }}</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>{{ language.text('Domain', 'Dominio') }}</label>
+          <select [(ngModel)]="strategyForm.liquidType">
+            <option value="WATER">WATER (NightLeakDetection)</option>
+            <option value="BEER_WORT">BEER_WORT (ThermalExcursion)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ language.text('Metric Value', 'Valor Medido') }}</label>
+          <input type="number" step="0.1" [(ngModel)]="strategyForm.metricValue">
+        </div>
+        <div class="form-group">
+          <label>{{ language.text('Threshold', 'Umbral') }}</label>
+          <input type="number" step="0.1" [(ngModel)]="strategyForm.threshold">
+        </div>
+        <div class="form-group">
+          <label>{{ language.text('Hour (0-23)', 'Hora (0-23)') }}</label>
+          <input type="number" min="0" max="23" [(ngModel)]="strategyForm.hourOfDay">
+        </div>
+      </div>
+      <button type="button" class="btn-primary" (click)="evaluateStrategy()" [disabled]="isEvaluatingStrategy">
+        {{ isEvaluatingStrategy ? language.text('Evaluating...', 'Evaluando...') : language.text('Run Strategy', 'Ejecutar Estrategia') }}
+      </button>
+      <div class="status-box error" *ngIf="strategyError">{{ strategyError }}</div>
+      <div class="result-box" *ngIf="strategyResult">
+        <p><strong>Strategy:</strong> {{ strategyResult.strategyName }} | <strong>Severity:</strong> {{ strategyResult.severity }}</p>
+        <p><strong>Alert Triggered:</strong> {{ strategyResult.alertTriggered }}</p>
+        <p>{{ strategyResult.message }}</p>
+        <p class="muted">{{ strategyResult.recommendedAction }}</p>
+      </div>
+    </div>
+  </section>
+</div>

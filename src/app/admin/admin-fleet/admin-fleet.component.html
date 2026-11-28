@@ -1,0 +1,134 @@
+<div class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ language.t('adminFleetConfig') }}</h1>
+      <p>{{ language.text('Global tanks, IoT sensors, telemetry simulation (QA-05), and SystemConfig parameters.', 'Tanques globales, sensores IoT, simulación de telemetría (QA-05) y parámetros SystemConfig.') }}</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="loadFleet()" [disabled]="isLoading">
+      {{ isLoading ? 'Loading...' : language.text('Refresh Fleet', 'Actualizar Flota') }}
+    </button>
+  </header>
+
+  <div class="status-banner" [class.error]="isError" *ngIf="message">{{ message }}</div>
+
+  <section class="grid-two">
+    <div class="card">
+      <h2>{{ language.text('IoT Telemetry Simulator (QA-05)', 'Simulador de Telemetría IoT (QA-05)') }}</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Sensor Type</label>
+          <select [(ngModel)]="telemetryForm.sensorType">
+            <option value="ULTRASONIC_LEVEL">ULTRASONIC_LEVEL</option>
+            <option value="THERMAL_PROBE">THERMAL_PROBE</option>
+            <option value="PH_OPTICAL">PH_OPTICAL</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Unit</label>
+          <select [(ngModel)]="telemetryForm.unit">
+            <option value="CM">CM</option>
+            <option value="IN">IN</option>
+            <option value="CELSIUS">CELSIUS</option>
+            <option value="FAHRENHEIT">FAHRENHEIT</option>
+            <option value="PH">PH</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Raw Value</label>
+          <input type="number" step="0.1" [(ngModel)]="telemetryForm.rawValue">
+        </div>
+        <div class="form-group">
+          <label>Tank ID / User ID</label>
+          <div class="inline-pair">
+            <input type="number" [(ngModel)]="telemetryForm.tankId" placeholder="Tank">
+            <input type="number" [(ngModel)]="telemetryForm.userId" placeholder="User">
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" (click)="ingestTelemetry()" [disabled]="isSendingTelemetry">
+        {{ isSendingTelemetry ? 'Sending...' : language.text('Inject Telemetry', 'Enviar Telemetría') }}
+      </button>
+      <div class="result-box" *ngIf="telemetryResult">
+        <p><strong>Normalized:</strong> {{ telemetryResult.normalizedValue }} {{ telemetryResult.canonicalUnit }} ({{ telemetryResult.metricName }})</p>
+        <p><strong>Updated Tank #{{ telemetryResult.updatedTankId }}:</strong> {{ telemetryResult.updatedTankLevel }} L</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>{{ language.text('Global System Configuration', 'Configuración Global del Sistema') }}</h2>
+      <div class="config-list">
+        <div class="config-row" *ngFor="let cfg of configs">
+          <div class="config-meta">
+            <strong>{{ cfg.parameterKey }}</strong>
+            <small>{{ cfg.updatedAt | date:'short' }}</small>
+          </div>
+          <div class="config-actions">
+            <input type="text" [(ngModel)]="cfg.parameterValue">
+            <button type="button" class="btn-secondary" (click)="saveConfig(cfg)">
+              {{ language.text('Save', 'Guardar') }}
+            </button>
+          </div>
+        </div>
+        <p class="empty" *ngIf="configs.length === 0">No configurations loaded.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Global Water & Wort Tanks', 'Tanques Globales (Hogar + Industria)') }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Level</th>
+            <th>Fill %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tank of tanks">
+            <td>#{{ tank.tankId }}</td>
+            <td>User #{{ tank.userId }}</td>
+            <td>{{ tank.name }}</td>
+            <td>{{ tank.current }} / {{ tank.capacity }} L</td>
+            <td>{{ fillPercentage(tank) }}%</td>
+          </tr>
+          <tr *ngIf="tanks.length === 0"><td colspan="5" class="empty">No tanks found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Connected IoT Sensors', 'Sensores IoT Conectados') }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Flow / Daily</th>
+            <th>Battery</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let dev of devices">
+            <td>#{{ dev.deviceId }}</td>
+            <td>User #{{ dev.userId }}</td>
+            <td>{{ dev.name }}</td>
+            <td>{{ dev.location }}</td>
+            <td>{{ dev.flow }} / {{ dev.daily }}</td>
+            <td>{{ dev.battery }}%</td>
+            <td><span class="pill">{{ dev.status }}</span></td>
+          </tr>
+          <tr *ngIf="devices.length === 0"><td colspan="7" class="empty">No sensors found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

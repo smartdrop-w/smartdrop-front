@@ -1,0 +1,101 @@
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 700; color: #0f172a; }
+  p { margin: 0; color: #64748b; }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+  &:hover { border-color: #00b4d8; transform: translateY(-2px); }
+}
+
+.kpi-label { font-size: 0.82rem; color: #64748b; font-weight: 600; }
+.kpi-value { font-size: 1.7rem; color: #0f172a; }
+.kpi-card small { color: #0284c7; font-weight: 600; font-size: 0.8rem; }
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  h2 { margin: 0 0 6px; font-size: 1.1rem; color: #0f172a; }
+}
+
+.card-desc { margin: 0 0 14px; font-size: 0.85rem; color: #64748b; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  label { font-size: 0.8rem; font-weight: 600; color: #334155; }
+  input, select, textarea {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.88rem;
+    font-family: inherit;
+  }
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #00b4d8;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.result-box, .status-box {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 0.85rem;
+  p { margin: 4px 0; }
+  .muted { color: #475569; }
+}
+
+.status-box.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}

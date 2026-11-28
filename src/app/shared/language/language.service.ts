@@ -245,6 +245,13 @@ export class LanguageService {
       liquidChemical: 'Chemical',
       liquidDairy: 'Dairy',
       liquidOther: 'Other',
+      demoQuickAccess: 'Quick Demo Access (3 Sandbox Accounts)',
+      demoPasswordHint: 'Shared password:',
+      adminOverview: 'Control Center',
+      adminUsersRoles: 'Users & RBAC',
+      adminFleetConfig: 'IoT Fleet & Config',
+      adminIncidentsSupport: 'Incidents & Support',
+      adminOpsAudit: 'Logistics, Plans & Audit',
     },
     es: {
       language: 'Idioma',
@@ -484,6 +491,13 @@ export class LanguageService {
       liquidChemical: 'Químico',
       liquidDairy: 'Lácteo',
       liquidOther: 'Otro',
+      demoQuickAccess: 'Acceso Demo Rápido (3 Cuentas Sandbox)',
+      demoPasswordHint: 'Contraseña compartida:',
+      adminOverview: 'Centro de Control',
+      adminUsersRoles: 'Usuarios y RBAC',
+      adminFleetConfig: 'Flota IoT y Config',
+      adminIncidentsSupport: 'Incidentes y Soporte',
+      adminOpsAudit: 'Rutas, Planes y Auditoría',
     },
   };
 
@@ -556,7 +570,10 @@ export class LanguageService {
     return this.dictionary[this.current][key] ?? key;
   }
 
-  text(value: string): string {
-    return this.current === 'en' ? value : this.phraseDictionary.es[value] ?? value;
+  text(value: string, es?: string): string {
+    if (this.current === 'en') {
+      return value;
+    }
+    return es ?? this.phraseDictionary.es[value] ?? value;
   }
 }
