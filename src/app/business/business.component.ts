@@ -34,6 +34,8 @@ export class BusinessComponent implements OnInit {
   selectedTankForConsumption: Tank | null = null;
   consumptionForm = { volumeUsed: 50, usageContext: 'Proceso de producción y lavado' };
   isRecordingConsumption = false;
+  recentConsumptions: any[] = [];
+  tankStatuses: Record<number, any> = {};
 
   constructor(
     public language: LanguageService,
@@ -213,6 +215,7 @@ export class BusinessComponent implements OnInit {
         this.message = `Consumo de ${vol}L registrado con éxito en ${this.selectedTankForConsumption!.name}.`;
         this.showConsumptionForm = false;
         this.isRecordingConsumption = false;
+        this.loadConsumptions(userId);
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -253,6 +256,34 @@ export class BusinessComponent implements OnInit {
       error: () => {
         this.tanks = [];
         this.cdr.detectChanges();
+      }
+    });
+
+    this.loadConsumptions(userId);
+  }
+
+  checkTankStatus(tank: Tank) {
+    if (!tank.tankId) return;
+    this.http.get<any>(`${this.authService.apiUrl}/api/v1/inventory/tanks/${tank.tankId}/status`).subscribe({
+      next: (status) => {
+        this.tankStatuses[tank.tankId!] = status;
+        this.message = `${tank.name}: ${status.status} (${Math.round(status.percentage ?? 0)}%)`;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.message = 'Could not verify live tank status.';
+      }
+    });
+  }
+
+  private loadConsumptions(userId: number) {
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/v1/inventory/consumptions/user/${userId}`).subscribe({
+      next: (list) => {
+        this.recentConsumptions = (list || []).slice(0, 6);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.recentConsumptions = [];
       }
     });
   }
