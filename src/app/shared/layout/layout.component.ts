@@ -4,6 +4,13 @@ import { CommonModule } from '@angular/common';
 import { LanguageService } from '../language/language.service';
 import { AuthService } from '../../iam/infrastructure/services/auth.service';
 
+interface NavItem {
+  labelKey: string;
+  icon: string;
+  route: string;
+  badge: string | null;
+}
+
 @Component({
   selector: 'app-layout',
   standalone: true,
@@ -12,7 +19,7 @@ import { AuthService } from '../../iam/infrastructure/services/auth.service';
   styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent implements OnInit {
-  navItems = [
+  private readonly customerNavItems: NavItem[] = [
     { labelKey: 'dashboard', icon: 'grid', route: '/app/dashboard', badge: null },
     { labelKey: 'alerts', icon: 'bell', route: '/app/alerts', badge: null },
     { labelKey: 'reports', icon: 'bar-chart', route: '/app/reports', badge: null },
@@ -22,6 +29,18 @@ export class LayoutComponent implements OnInit {
     { labelKey: 'profile', icon: 'user', route: '/app/profile', badge: null },
   ];
 
+  private readonly adminNavItems: NavItem[] = [
+    { labelKey: 'adminOverview', icon: 'grid', route: '/app/admin/overview', badge: null },
+    { labelKey: 'adminUsersRoles', icon: 'users', route: '/app/admin/users', badge: null },
+    { labelKey: 'adminFleetConfig', icon: 'cpu', route: '/app/admin/fleet', badge: null },
+    { labelKey: 'adminIncidentsSupport', icon: 'bell', route: '/app/admin/incidents', badge: null },
+    { labelKey: 'adminOpsAudit', icon: 'briefcase', route: '/app/admin/operations', badge: null },
+    { labelKey: 'profile', icon: 'user', route: '/app/profile', badge: null },
+  ];
+
+  navItems: NavItem[] = [];
+  isAdminMode = false;
+
   constructor(
     private router: Router,
     public language: LanguageService,
@@ -29,9 +48,8 @@ export class LayoutComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    if (this.authService.getCurrentUser().isAdmin) {
-      this.navItems.push({ labelKey: 'users', icon: 'users', route: '/app/admin-users', badge: null });
-    }
+    this.isAdminMode = this.authService.isAdmin();
+    this.navItems = this.isAdminMode ? [...this.adminNavItems] : [...this.customerNavItems];
   }
 
   logout() {

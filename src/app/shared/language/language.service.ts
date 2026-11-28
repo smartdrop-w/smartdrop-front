@@ -570,7 +570,10 @@ export class LanguageService {
     return this.dictionary[this.current][key] ?? key;
   }
 
-  text(value: string): string {
-    return this.current === 'en' ? value : this.phraseDictionary.es[value] ?? value;
+  text(value: string, es?: string): string {
+    if (this.current === 'en') {
+      return value;
+    }
+    return es ?? this.phraseDictionary.es[value] ?? value;
   }
 }
