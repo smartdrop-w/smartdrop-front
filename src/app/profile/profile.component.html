@@ -69,6 +69,29 @@
           <span class="slider"></span>
         </label>
       </div>
+
+      <div class="session-iam-box">
+        <div class="session-header">
+          <div>
+            <h4>{{ language.text('JWT Session & Security Activity', 'Sesión JWT y Actividad de Seguridad') }}</h4>
+            <p>{{ currentUser.token ? language.text('Active Bearer JWT attached to API requests', 'Bearer JWT activo adjunto a cada petición API') : language.text('Sign in again to issue a live JWT token', 'Inicia sesión para emitir un JWT en vivo') }}</p>
+          </div>
+          <button type="button" class="btn-ghost-sm" [disabled]="isRefreshingSession || !currentUser.token" (click)="rotateSessionToken()">
+            {{ isRefreshingSession ? language.text('Rotating...', 'Rotando...') : language.text('Rotate JWT', 'Rotar JWT') }}
+          </button>
+        </div>
+
+        <div class="security-events-list" *ngIf="securityEvents.length > 0">
+          <div class="event-row" *ngFor="let ev of securityEvents.slice(0, 6)">
+            <span class="event-badge">{{ ev.eventType }}</span>
+            <span class="event-detail">{{ ev.detail }}</span>
+            <small>{{ ev.timestamp | date:'short' }}</small>
+          </div>
+        </div>
+        <p class="empty-events" *ngIf="securityEvents.length === 0">
+          {{ language.text('No security events recorded for this user yet.', 'Sin eventos de seguridad recientes para este usuario.') }}
+        </p>
+      </div>
     </div>
   </div>
 </div>

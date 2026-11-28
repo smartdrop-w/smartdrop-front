@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
 import { AuthService } from '../../iam/infrastructure/services/auth.service';
 import { LanguageService } from '../../shared/language/language.service';
 
@@ -45,10 +45,10 @@ export class AdminOperationsComponent implements OnInit {
     const base = this.authService.apiUrl;
 
     forkJoin({
-      carriers: this.http.get<any[]>(`${base}/api/v1/planning/routes/carriers`).pipe(catchError(() => of([]))),
-      routes: this.http.get<any[]>(`${base}/api/v1/planning/routes/routes`).pipe(catchError(() => of([]))),
-      plans: this.http.get<any[]>(`${base}/api/v1/finance/subscriptions/plans`).pipe(catchError(() => of([]))),
-      auditLogs: this.http.get<any[]>(`${base}/api/v1/administration/audit-logs`).pipe(catchError(() => of([]))),
+      carriers: this.http.get<any[]>(`${base}/api/v1/planning/routes/carriers`).pipe(timeout(3500), catchError(() => of([]))),
+      routes: this.http.get<any[]>(`${base}/api/v1/planning/routes/routes`).pipe(timeout(3500), catchError(() => of([]))),
+      plans: this.http.get<any[]>(`${base}/api/v1/finance/subscriptions/plans`).pipe(timeout(3500), catchError(() => of([]))),
+      auditLogs: this.http.get<any[]>(`${base}/api/v1/administration/audit-logs`).pipe(timeout(3500), catchError(() => of([]))),
     }).subscribe((res) => {
       this.carriers = res.carriers || [];
       this.routes = res.routes || [];
@@ -75,6 +75,43 @@ export class AdminOperationsComponent implements OnInit {
       error: () => {
         this.isError = true;
         this.message = 'No se pudo registrar el transportista.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  toggleCarrierStatus(carrier: any): void {
+    const nextStatus = carrier.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    this.http.put(`${this.authService.apiUrl}/api/v1/planning/routes/carriers/${carrier.carrierId}/status`, {
+      status: nextStatus,
+    }).subscribe({
+      next: () => {
+        this.isError = false;
+        this.message = `Transportista "${carrier.name}" actualizado a ${nextStatus}.`;
+        this.recordAudit('CARRIER_STATUS', `Carrier #${carrier.carrierId} -> ${nextStatus}`);
+        this.loadOperations();
+      },
+      error: () => {
+        this.isError = true;
+        this.message = 'No se pudo cambiar el estado del transportista.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  reassignCarrier(route: any): void {
+    this.http.put(`${this.authService.apiUrl}/api/v1/planning/routes/routes/${route.routeId}/assign`, {
+      carrierId: Number(route.assignedCarrierId),
+    }).subscribe({
+      next: () => {
+        this.isError = false;
+        this.message = `Ruta #${route.routeId} reasignada al transportista #${route.assignedCarrierId}.`;
+        this.recordAudit('ROUTE_ASSIGN', `Assigned carrier #${route.assignedCarrierId} to route #${route.routeId}`);
+        this.loadOperations();
+      },
+      error: () => {
+        this.isError = true;
+        this.message = `No se pudo reasignar la ruta #${route.routeId}.`;
         this.cdr.detectChanges();
       }
     });
