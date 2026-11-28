@@ -1,14 +1,14 @@
 <div class="users-page">
   <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
     <div>
-      <h1>{{ language.t('users') }}</h1>
-      <p>Manage all registered users in the platform</p>
+      <h1>{{ language.t('adminUsersRoles') }}</h1>
+      <p>{{ language.text('Manage accounts and assign/revoke RBAC roles', 'Administra cuentas y asigna o revoca roles RBAC en tiempo real') }}</p>
     </div>
-    <button class="btn-primary" (click)="loadUsers()" [disabled]="isLoading" style="cursor: pointer; padding: 8px 16px; border-radius: 6px; border: none; background: #00B4D8; color: #fff; font-weight: 600;">
-      {{ isLoading ? 'Loading...' : 'Refresh Users' }}
+    <button class="btn-primary" (click)="loadUsers()" [disabled]="isLoading">
+      {{ isLoading ? 'Loading...' : language.text('Refresh Users', 'Actualizar Usuarios') }}
     </button>
   </div>
-  <div class="action-message" *ngIf="message" style="margin-bottom: 15px; padding: 10px; background: #e0f2fe; color: #0369a1; border-radius: 6px;">{{ message }}</div>
+  <div class="action-message" [class.error]="isError" *ngIf="message">{{ message }}</div>
 
   <div class="card">
     <div class="users-table-container">
@@ -16,9 +16,11 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Name</th>
+            <th>{{ language.text('Name', 'Nombre') }}</th>
             <th>Email</th>
-            <th>Registration Date</th>
+            <th>Roles RBAC</th>
+            <th>{{ language.text('Assign Role', 'Asignar Rol') }}</th>
+            <th>{{ language.text('Created', 'Registro') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -26,10 +28,29 @@
             <td>#{{ user.id }}</td>
             <td>{{ user.fullName }}</td>
             <td>{{ user.email }}</td>
-            <td>{{ user.createdAt | date:'medium' }}</td>
+            <td>
+              <div class="role-chips">
+                <span class="role-badge" *ngFor="let role of user.roles">
+                  {{ role }}
+                  <button type="button" class="chip-remove" (click)="revokeRole(user, role)" title="Revocar">&times;</button>
+                </span>
+                <span class="empty-role" *ngIf="user.roles.length === 0">ROLE_USER</span>
+              </div>
+            </td>
+            <td>
+              <div class="assign-box">
+                <select [(ngModel)]="user.selectedRole">
+                  <option *ngFor="let r of availableRoles" [value]="r">{{ r }}</option>
+                </select>
+                <button type="button" class="btn-assign" (click)="assignRole(user)">
+                  {{ language.text('Assign', 'Asignar') }}
+                </button>
+              </div>
+            </td>
+            <td>{{ user.createdAt | date:'mediumDate' }}</td>
           </tr>
           <tr *ngIf="users.length === 0">
-            <td colspan="4" class="empty-state">No users found.</td>
+            <td colspan="6" class="empty-state">No users found.</td>
           </tr>
         </tbody>
       </table>

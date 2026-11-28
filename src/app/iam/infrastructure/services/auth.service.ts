@@ -9,6 +9,14 @@ export interface SmartDropUser {
   password?: string;
   fullName: string;
   isAdmin?: boolean;
+  roles?: string[];
+  token?: string;
+}
+
+export interface PendingTwoFactorState {
+  email: string;
+  simulatedCode?: string;
+  expiresAt: number;
 }
 
 @Injectable({
@@ -17,6 +25,7 @@ export interface SmartDropUser {
 export class AuthService {
   public readonly apiUrl = 'https://smartdrop-backend.onrender.com';
   private readonly currentUserKey = 'smartdrop-current-user-v2';
+  private readonly pending2FAKey = 'smartdrop-pending-2fa';
   private readonly defaultEmail = 'smartdrop@gmail.com';
 
   constructor(private http: HttpClient) {}
@@ -31,33 +40,15 @@ export class AuthService {
     return this.http.post<any>(`${this.apiUrl}/api/iam/auth/login`, body).pipe(
       switchMap((res) => {
         if (res && res.requires2FA) {
-          return of({ requires2FA: true, simulatedCode: res.simulatedCode });
+          const ttl = res.expiresInSeconds ?? 300;
+          this.setPending2FA(email, res.simulatedCode, ttl);
+          return of({
+            requires2FA: true,
+            simulatedCode: res.simulatedCode,
+            expiresInSeconds: ttl,
+          });
         }
-        if (res && res.userId) {
-          return this.http.get<boolean>(`${this.apiUrl}/api/iam/auth/users/${res.userId}/has-role/ROLE_ADMIN`).pipe(
-            map((isAdmin) => {
-              const user: SmartDropUser = {
-                id: res.userId,
-                email: res.email,
-                fullName: res.fullName,
-                isAdmin: isAdmin,
-              };
-              localStorage.setItem(this.currentUserKey, JSON.stringify(user));
-              return true;
-            }),
-            catchError(() => {
-              const user: SmartDropUser = {
-                id: res.userId,
-                email: res.email,
-                fullName: res.fullName,
-                isAdmin: false,
-              };
-              localStorage.setItem(this.currentUserKey, JSON.stringify(user));
-              return of(true);
-            })
-          );
-        }
-        return of(false);
+        return this.persistAuthenticatedUser(res);
       }),
       catchError(() => of(false))
     );
@@ -65,10 +56,16 @@ export class AuthService {
 
   logout() {
     localStorage.removeItem(this.currentUserKey);
+    this.clearPending2FA();
   }
 
   isLoggedIn(): boolean {
     return !!localStorage.getItem(this.currentUserKey);
+  }
+
+  isAdmin(): boolean {
+    const user = this.getCurrentUser();
+    return !!user.isAdmin || !!user.roles?.includes('ROLE_ADMIN');
   }
 
   forgotPassword(email: string): Observable<any> {
@@ -83,43 +80,139 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/api/iam/auth/2fa/enable`, { email });
   }
 
+  resend2FA(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/api/iam/auth/2fa/resend`, { email }).pipe(
+      map((res) => {
+        const ttl = res?.expiresInSeconds ?? 300;
+        this.setPending2FA(email, res?.simulatedCode, ttl);
+        return {
+          requires2FA: true,
+          simulatedCode: res?.simulatedCode,
+          expiresInSeconds: ttl,
+          message: res?.message,
+        };
+      })
+    );
+  }
+
   verify2FA(email: string, code: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/api/iam/auth/2fa/verify`, { email, code }).pipe(
-      switchMap((res) => {
-        if (res && res.userId) {
-          return this.http.get<boolean>(`${this.apiUrl}/api/iam/auth/users/${res.userId}/has-role/ROLE_ADMIN`).pipe(
-            map((isAdmin) => {
-              const user: SmartDropUser = {
-                id: res.userId,
-                email: res.email,
-                fullName: res.fullName,
-                isAdmin: isAdmin,
-              };
-              localStorage.setItem(this.currentUserKey, JSON.stringify(user));
-              return true;
-            }),
-            catchError(() => {
-              const user: SmartDropUser = {
-                id: res.userId,
-                email: res.email,
-                fullName: res.fullName,
-                isAdmin: false,
-              };
-              localStorage.setItem(this.currentUserKey, JSON.stringify(user));
-              return of(true);
-            })
-          );
-        }
-        return of(false);
-      }),
+      switchMap((res) =>
+        this.persistAuthenticatedUser(res).pipe(
+          map((ok) => {
+            if (ok) {
+              this.clearPending2FA();
+            }
+            return ok;
+          })
+        )
+      ),
       catchError(() => of(false))
     );
   }
 
+  setPending2FA(email: string, simulatedCode?: string, expiresInSeconds = 300): void {
+    try {
+      const state: PendingTwoFactorState = {
+        email,
+        simulatedCode,
+        expiresAt: Date.now() + expiresInSeconds * 1000,
+      };
+      sessionStorage.setItem(this.pending2FAKey, JSON.stringify(state));
+    } catch {
+      // Ignore storage access failures in restricted environments
+    }
+  }
+
+  getPending2FA(): PendingTwoFactorState | null {
+    try {
+      const raw = sessionStorage.getItem(this.pending2FAKey);
+      if (!raw) return null;
+      return JSON.parse(raw) as PendingTwoFactorState;
+    } catch {
+      return null;
+    }
+  }
+
+  clearPending2FA(): void {
+    try {
+      sessionStorage.removeItem(this.pending2FAKey);
+    } catch {
+      // Ignore storage access failures
+    }
+  }
+
+  private persistAuthenticatedUser(res: any): Observable<boolean> {
+    if (!res || !res.userId) {
+      return of(false);
+    }
+
+    if (Array.isArray(res.roles) && res.roles.length > 0) {
+      const user: SmartDropUser = {
+        id: res.userId,
+        email: res.email,
+        fullName: res.fullName,
+        roles: res.roles,
+        token: res.token,
+        isAdmin: res.roles.includes('ROLE_ADMIN'),
+      };
+      localStorage.setItem(this.currentUserKey, JSON.stringify(user));
+      return of(true);
+    }
+
+    return this.http.get<boolean>(`${this.apiUrl}/api/iam/auth/users/${res.userId}/has-role/ROLE_ADMIN`).pipe(
+      map((isAdmin) => {
+        const user: SmartDropUser = {
+          id: res.userId,
+          email: res.email,
+          fullName: res.fullName,
+          roles: isAdmin ? ['ROLE_ADMIN'] : ['ROLE_USER'],
+          token: res.token,
+          isAdmin,
+        };
+        localStorage.setItem(this.currentUserKey, JSON.stringify(user));
+        return true;
+      }),
+      catchError(() => {
+        const user: SmartDropUser = {
+          id: res.userId,
+          email: res.email,
+          fullName: res.fullName,
+          roles: ['ROLE_USER'],
+          token: res.token,
+          isAdmin: false,
+        };
+        localStorage.setItem(this.currentUserKey, JSON.stringify(user));
+        return of(true);
+      })
+    );
+  }
+
+  readStorageJson<T>(key: string, fallback: T): T {
+    const saved = localStorage.getItem(key);
+    if (!saved) return fallback;
+    try {
+      return JSON.parse(saved) as T;
+    } catch {
+      localStorage.removeItem(key);
+      return fallback;
+    }
+  }
+
+  updateCurrentUserName(fullName: string): void {
+    const saved = this.readStorageJson<SmartDropUser | null>(this.currentUserKey, null);
+    if (saved) {
+      saved.fullName = fullName;
+      localStorage.setItem(this.currentUserKey, JSON.stringify(saved));
+    }
+  }
+
   getCurrentUser(): SmartDropUser {
-    const saved = localStorage.getItem(this.currentUserKey);
-    if (saved) return JSON.parse(saved);
-    return { id: 1, email: this.defaultEmail, fullName: 'Alexander' };
+    return this.readStorageJson<SmartDropUser>(this.currentUserKey, {
+      id: 1,
+      email: this.defaultEmail,
+      fullName: 'Alexander',
+    });
   }
 
   isDefaultUser(): boolean {

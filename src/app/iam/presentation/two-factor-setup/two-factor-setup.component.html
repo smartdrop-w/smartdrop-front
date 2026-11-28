@@ -2,43 +2,71 @@
   <div class="left-panel">
     <div class="brand-info">
       <h2>SmartDrop</h2>
-      <span class="tagline">Security Setup</span>
-      <h1>Enable 2FA</h1>
-      <p>Scan the QR code with your authenticator app (e.g. Google Authenticator or Authy) to secure your account.</p>
+      <span class="tagline">IDENTITY &amp; SANDBOX OTP</span>
+      <h1>{{ language.text('Email 2FA Protection', 'Protección 2FA por Correo') }}</h1>
+      <p>{{ language.text(
+        'Secure your SmartDrop session with time-limited 6-digit OTP codes delivered to the Sandbox Mail Inbox.',
+        'Protege tu sesión SmartDrop con códigos OTP de 6 dígitos y 5 minutos de vigencia entregados en la Bandeja Simulada.'
+      ) }}</p>
     </div>
   </div>
 
   <div class="right-panel">
     <div class="lang-selector">
-      <i class="feather icon-globe"></i>
-      <button>ES</button>
+      <span>{{ language.t('language') }}</span>
+      <button type="button" [class.active]="language.current === 'en'" (click)="language.setLanguage('en')">EN</button>
+      <button type="button" [class.active]="language.current === 'es'" (click)="language.setLanguage('es')">ES</button>
     </div>
 
-    <div class="login-box" style="text-align: center;">
-      <h2 class="login-title">Configure 2FA</h2>
-      <p class="login-subtitle" style="margin-bottom: 20px;">Scan this QR code with your app</p>
-      
-      <!-- Mock QR Code -->
-      <div class="qr-container" style="margin-bottom: 30px; padding: 20px; background: white; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=otpauth://totp/SmartDrop:admin@smartdrop.com?secret=JBSWY3DPEHPK3PXP&issuer=SmartDrop" alt="QR Code" width="150" height="150">
-      </div>
+    <div class="login-box">
+      <h2 class="login-title">{{ language.text('Activate Email 2FA', 'Activar 2FA por Correo') }}</h2>
+      <p class="login-subtitle">{{ language.text(
+        'No external app required — designed for academic sandbox verification.',
+        'Sin app externa — verificación OTP optimizada para el entorno sandbox.'
+      ) }}</p>
 
-      <div class="action-message success" *ngIf="message">{{ message }}</div>
-
-      <div class="input-group" style="text-align: left;">
-        <label>Enter the 6-digit code to verify</label>
-        <div class="input-wrapper">
-          <i class="feather icon-shield field-icon"></i>
-          <input type="text" placeholder="000000" maxlength="6" [(ngModel)]="code">
+      <div class="sandbox-summary">
+        <div class="summary-row">
+          <span class="label">{{ language.text('Account', 'Cuenta') }}</span>
+          <strong>{{ currentEmail }}</strong>
+        </div>
+        <div class="summary-row">
+          <span class="label">{{ language.text('Method', 'Método') }}</span>
+          <strong>Email OTP (6 digits · 5 min TTL)</strong>
         </div>
       </div>
 
-      <button class="btn-primary" (click)="enable2FA()">
-        Verify and Enable <i class="feather icon-check-circle"></i>
+      <div
+        class="action-message"
+        [class.error]="isError"
+        [class.success]="!isError && enabledSuccess"
+        *ngIf="message">
+        {{ message }}
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary"
+        *ngIf="!enabledSuccess"
+        [disabled]="isSubmitting"
+        (click)="enable2FA()">
+        {{ isSubmitting
+          ? language.text('Enabling...', 'Activando...')
+          : language.text('Enable Email OTP 2FA', 'Activar 2FA por Correo') }}
       </button>
 
-      <div class="register-link" style="margin-top: 20px;">
-        <a routerLink="/app/dashboard" style="color: #6b7280; font-weight: 500;">Skip for now</a>
+      <button
+        type="button"
+        class="btn-primary"
+        *ngIf="enabledSuccess"
+        (click)="goBackToApp()">
+        {{ language.text('Return to Workspace', 'Volver a la Plataforma') }}
+      </button>
+
+      <div class="register-link" style="margin-top: 20px; text-align: center;">
+        <a [routerLink]="returnRoute" style="color: #6b7280; font-weight: 500;">
+          {{ language.text('Back without changes', 'Volver sin cambios') }}
+        </a>
       </div>
     </div>
   </div>

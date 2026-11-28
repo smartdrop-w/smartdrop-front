@@ -6,6 +6,13 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../infrastructure/services/auth.service';
 import { LanguageService } from '../../../shared/language/language.service';
 
+interface DemoAccount {
+  label: string;
+  roleTag: string;
+  email: string;
+  password: string;
+}
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -17,9 +24,31 @@ export class LoginComponent {
   email = '';
   password = '';
   showPassword = false;
+  showDemoPanel = false;
   errorMessage = '';
   infoMessage = '';
   isLoading = false;
+
+  readonly demoAccounts: DemoAccount[] = [
+    {
+      label: 'Admin Ops',
+      roleTag: 'ROLE_ADMIN',
+      email: 'admin@smartdrop.io',
+      password: 'SmartDrop2026!',
+    },
+    {
+      label: 'Jefe de Hogar',
+      roleTag: 'ROLE_USER',
+      email: 'demo@smartdrop.io',
+      password: 'SmartDrop2026!',
+    },
+    {
+      label: 'Maestro Cervecero',
+      roleTag: 'ROLE_BREWER',
+      email: 'brewer@bohorquez.pe',
+      password: 'SmartDrop2026!',
+    },
+  ];
 
   constructor(
     private authService: AuthService,
@@ -40,11 +69,11 @@ export class LoginComponent {
         this.isLoading = false;
         if (res && res.requires2FA) {
           if (res.simulatedCode) {
-            this.infoMessage = 'Código 2FA simulado: ' + res.simulatedCode;
+            this.infoMessage = 'Código OTP enviado a bandeja simulada: ' + res.simulatedCode;
           }
           this.router.navigate(['/2fa-verify'], { queryParams: { email: this.email } });
         } else if (res) {
-          this.router.navigate(['/dashboard']);
+          this.router.navigate([this.authService.isAdmin() ? '/app/admin/overview' : '/app/dashboard']);
         } else {
           this.errorMessage = 'Credenciales incorrectas o usuario no registrado.';
         }
@@ -56,7 +85,22 @@ export class LoginComponent {
     });
   }
 
+  applyDemoAccount(account: DemoAccount) {
+    this.email = account.email;
+    this.password = account.password;
+    this.errorMessage = '';
+  }
+
+  loginWithDemo(account: DemoAccount) {
+    this.applyDemoAccount(account);
+    this.onLogin();
+  }
+
   togglePassword() {
     this.showPassword = !this.showPassword;
+  }
+
+  toggleDemoPanel() {
+    this.showDemoPanel = !this.showDemoPanel;
   }
 }
