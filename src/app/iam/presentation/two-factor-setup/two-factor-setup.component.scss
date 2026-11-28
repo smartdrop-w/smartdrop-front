@@ -1,14 +1,36 @@
 @import '../login/login.css';
 
+.sandbox-summary {
+  margin-bottom: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  gap: 12px;
+}
+
+.summary-row .label {
+  color: #64748b;
+}
+
 .action-message {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   padding: 12px;
   background-color: rgba(0, 180, 219, 0.1);
   color: #0083b0;
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 500;
-  text-align: center;
 }
 
 .action-message.error {
@@ -17,12 +39,6 @@
 }
 
 .action-message.success {
-  background-color: rgba(16, 185, 129, 0.1);
+  background-color: rgba(16, 185, 129, 0.12);
   color: #059669;
-}
-
-input[type="text"] {
-  text-align: center;
-  font-size: 1.5rem;
-  letter-spacing: 5px;
 }

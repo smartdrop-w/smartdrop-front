@@ -71,6 +71,28 @@
           <span class="material-icons rotating" *ngIf="isLoading">sync</span>
         </button>
 
+        <div class="demo-accordion">
+          <button type="button" class="demo-toggle" (click)="toggleDemoPanel()">
+            <span>{{ language.t('demoQuickAccess') }}</span>
+            <span class="material-icons">{{ showDemoPanel ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+
+          <div class="demo-panel" *ngIf="showDemoPanel">
+            <p class="demo-hint">{{ language.t('demoPasswordHint') }} <code>SmartDrop2026!</code></p>
+            <div class="demo-grid">
+              <button
+                type="button"
+                class="demo-chip"
+                *ngFor="let account of demoAccounts"
+                (click)="loginWithDemo(account)"
+                [disabled]="isLoading">
+                <strong>{{ account.label }}</strong>
+                <small>{{ account.email }}</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="divider">
           <span>{{ language.t('orContinueWith') }}</span>
         </div>
