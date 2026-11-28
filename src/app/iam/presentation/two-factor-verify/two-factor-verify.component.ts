@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
@@ -28,7 +28,8 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
     public language: LanguageService,
     private router: Router,
     private route: ActivatedRoute,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -76,6 +77,7 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
           'A new 6-digit OTP code was delivered to the Sandbox Mail Inbox.',
           'Se entregó un nuevo código OTP de 6 dígitos en tu Bandeja Simulada.'
         );
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isResending = false;
@@ -84,6 +86,7 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
           'Could not resend code. Verify that 2FA is active for this account.',
           'No se pudo reenviar el código. Verifica que 2FA esté activo en esta cuenta.'
         );
+        this.cdr.detectChanges();
       }
     });
   }
@@ -103,6 +106,7 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
     }
 
     this.isVerifying = true;
+    this.cdr.detectChanges();
     this.authService.verify2FA(this.email, this.code.trim()).subscribe({
       next: (success) => {
         this.isVerifying = false;
@@ -116,11 +120,13 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
             'Código de verificación inválido o expirado. Reenvía uno nuevo.'
           );
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isVerifying = false;
         this.isError = true;
         this.message = this.language.text('Error verifying code.', 'Error al verificar el código.');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -133,6 +139,7 @@ export class TwoFactorVerifyComponent implements OnInit, OnDestroy {
       if (diff <= 0) {
         this.stopCountdown();
       }
+      this.cdr.detectChanges();
     };
     updateRemaining();
     this.countdownId = setInterval(updateRemaining, 1000);

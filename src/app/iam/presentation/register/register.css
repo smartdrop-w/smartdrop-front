@@ -67,7 +67,7 @@
 .right-panel {
   flex: 1;
   background: #ffffff;
-  padding: 60px;
+  padding: 90px 60px 48px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -263,11 +263,17 @@ input:focus {
 .lang-selector button {
   border: none;
   background: white;
+  color: #334155;
   padding: 8px 15px;
   border-radius: 20px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.lang-selector button.active {
+  background: #00b4d8;
+  color: #ffffff;
 }
 
 /* RESPONSIVE DESIGN */
