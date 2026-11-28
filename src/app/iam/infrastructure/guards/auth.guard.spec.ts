@@ -2,13 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { authGuard, adminGuard } from './auth.guard';
+import { authGuard, adminGuard, customerGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 
 describe('AuthGuards', () => {
-  let authService: AuthService;
-  let router: Router;
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -17,8 +14,8 @@ describe('AuthGuards', () => {
         provideHttpClientTesting(),
       ],
     });
-    authService = TestBed.inject(AuthService);
-    router = TestBed.inject(Router);
+    TestBed.inject(AuthService);
+    TestBed.inject(Router);
     localStorage.clear();
   });
 
@@ -65,6 +62,32 @@ describe('AuthGuards', () => {
         isAdmin: true
       }));
       const result = TestBed.runInInjectionContext(() => adminGuard({} as any, {} as any));
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('customerGuard', () => {
+    it('should redirect admins to /app/admin/overview', () => {
+      localStorage.setItem('smartdrop-current-user-v2', JSON.stringify({
+        id: 3,
+        email: 'admin@smartdrop.io',
+        fullName: 'Admin Ops',
+        roles: ['ROLE_ADMIN'],
+        isAdmin: true,
+      }));
+      const result = TestBed.runInInjectionContext(() => customerGuard({} as any, {} as any));
+      expect(result instanceof UrlTree).toBe(true);
+      expect((result as UrlTree).toString()).toBe('/app/admin/overview');
+    });
+
+    it('should allow regular customers', () => {
+      localStorage.setItem('smartdrop-current-user-v2', JSON.stringify({
+        id: 1,
+        email: 'demo@smartdrop.io',
+        fullName: 'Demo User',
+        isAdmin: false,
+      }));
+      const result = TestBed.runInInjectionContext(() => customerGuard({} as any, {} as any));
       expect(result).toBe(true);
     });
   });
