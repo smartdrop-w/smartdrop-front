@@ -1,1 +1,9 @@
-/* /index.html  200
+/api/iam/*          http://20-122-175-85.sslip.io:8081/api/iam/:splat          200!
+/api/v1/iam/*       http://20-122-175-85.sslip.io:8081/api/v1/iam/:splat       200!
+/api/v1/profiles/*  http://20-122-175-85.sslip.io:8081/api/v1/profiles/:splat  200!
+/api/v1/inventory/* http://20-122-175-85.sslip.io:8082/api/v1/inventory/:splat 200!
+/api/v1/analytics/* http://20-122-175-85.sslip.io:8083/api/v1/analytics/:splat 200!
+/api/v1/support/*   http://20-122-175-85.sslip.io:8084/api/v1/support/:splat   200!
+/api/v1/finance/*   http://20-122-175-85.sslip.io:8085/api/v1/finance/:splat   200!
+/api/v1/planning/*  http://20-122-175-85.sslip.io:8085/api/v1/planning/:splat  200!
+/*                  /index.html                                                 200
