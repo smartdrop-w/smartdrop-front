@@ -5,11 +5,11 @@ export const AZURE_VM_HOST = 'http://20.122.175.85';
 export const MONOLITH_API_URL = 'https://smartdrop-backend.onrender.com';
 
 const MICROSERVICE_PORT_RULES: ReadonlyArray<{ prefixes: readonly string[]; port: number }> = [
-  { prefixes: ['/api/iam/', '/api/v1/profiles'], port: 8081 },
-  { prefixes: ['/api/v1/inventory'], port: 8082 },
+  { prefixes: ['/api/iam/', '/api/v1/iam/', '/api/v1/profiles'], port: 8081 },
+  { prefixes: ['/api/v1/inventory', '/api/v1/administration'], port: 8082 },
   { prefixes: ['/api/v1/analytics'], port: 8083 },
   { prefixes: ['/api/v1/support'], port: 8084 },
-  { prefixes: ['/api/v1/finance'], port: 8085 },
+  { prefixes: ['/api/v1/finance', '/api/v1/planning'], port: 8085 },
 ];
 
 /**

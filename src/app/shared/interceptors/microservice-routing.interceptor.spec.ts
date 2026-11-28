@@ -29,11 +29,14 @@ describe('microserviceRoutingInterceptor', () => {
 
   const routeCases: Array<{ label: string; path: string; port: number }> = [
     { label: 'IAM auth', path: '/api/iam/auth/login', port: 8081 },
+    { label: 'IAM roles', path: '/api/v1/iam/roles', port: 8081 },
     { label: 'Profiles', path: '/api/v1/profiles/by-user/1', port: 8081 },
     { label: 'Inventory', path: '/api/v1/inventory/tanks/user/1', port: 8082 },
+    { label: 'Administration', path: '/api/v1/administration/configs', port: 8082 },
     { label: 'Analytics', path: '/api/v1/analytics/reports?userId=1', port: 8083 },
     { label: 'Support', path: '/api/v1/support/alerts/user/1', port: 8084 },
     { label: 'Finance', path: '/api/v1/finance/wallet/user/1', port: 8085 },
+    { label: 'Planning', path: '/api/v1/planning/routes/routes', port: 8085 },
   ];
 
   routeCases.forEach(({ label, path, port }) => {
