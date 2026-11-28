@@ -1,0 +1,101 @@
+<div class="admin-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ language.t('adminIncidentsSupport') }}</h1>
+      <p>{{ language.text('Global customer support triage, technical infrastructure incidents, and critical IoT alerts.', 'Atención de tickets globales, incidentes técnicos de infraestructura y alertas críticas.') }}</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="loadData()" [disabled]="isLoading">
+      {{ isLoading ? 'Loading...' : language.text('Refresh Queue', 'Actualizar Cola') }}
+    </button>
+  </header>
+
+  <div class="status-banner" [class.error]="isError" *ngIf="message">{{ message }}</div>
+
+  <section class="card">
+    <h2>{{ language.text('Register Technical Incident', 'Registrar Incidente Técnico') }}</h2>
+    <div class="incident-form">
+      <input type="text" [(ngModel)]="newIncident.title" [placeholder]="language.text('Incident title', 'Título del incidente')">
+      <input type="text" [(ngModel)]="newIncident.description" [placeholder]="language.text('Technical root cause / impact', 'Causa raíz / impacto')">
+      <button type="button" class="btn-primary" (click)="createIncident()">
+        {{ language.text('Create Incident', 'Abrir Incidente') }}
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Customer Support Tickets', 'Tickets de Soporte de Clientes') }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>User</th><th>Subject</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of tickets">
+            <td>#{{ t.ticketId }}</td>
+            <td>User #{{ t.userId }}</td>
+            <td><strong>{{ t.subject }}</strong><br><small>{{ t.description }}</small></td>
+            <td>{{ t.priority }}</td>
+            <td>
+              <select [(ngModel)]="t.status">
+                <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
+              </select>
+            </td>
+            <td><button type="button" class="btn-secondary" (click)="updateTicketStatus(t)">Update</button></td>
+          </tr>
+          <tr *ngIf="tickets.length === 0"><td colspan="6" class="empty">No tickets registered.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Technical Incidents', 'Incidentes Técnicos') }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Admin</th><th>Title</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let inc of incidents">
+            <td>#{{ inc.incidentId }}</td>
+            <td>Admin #{{ inc.adminId }}</td>
+            <td><strong>{{ inc.title }}</strong><br><small>{{ inc.description }}</small></td>
+            <td>
+              <select [(ngModel)]="inc.status">
+                <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
+              </select>
+            </td>
+            <td><button type="button" class="btn-secondary" (click)="updateIncidentStatus(inc)">Update</button></td>
+          </tr>
+          <tr *ngIf="incidents.length === 0"><td colspan="5" class="empty">No incidents registered.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Critical Alerts Queue', 'Alertas Críticas del Sistema') }}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>User</th><th>Type</th><th>Title</th><th>State</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of alerts">
+            <td>#{{ a.alertId }}</td>
+            <td>User #{{ a.userId }}</td>
+            <td>{{ a.type }}</td>
+            <td><strong>{{ a.title }}</strong><br><small>{{ a.description }}</small></td>
+            <td>{{ a.resolved ? 'RESOLVED' : 'ACTIVE' }}</td>
+            <td>
+              <button type="button" class="btn-secondary" [disabled]="a.resolved" (click)="resolveAlert(a.alertId)">
+                {{ a.resolved ? 'Resolved' : 'Resolve' }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="alerts.length === 0"><td colspan="6" class="empty">No alerts registered.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
