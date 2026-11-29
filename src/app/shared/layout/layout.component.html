@@ -43,25 +43,34 @@
         <button type="button" [class.active]="language.current === 'en'" (click)="language.setLanguage('en')">EN</button>
         <button type="button" [class.active]="language.current === 'es'" (click)="language.setLanguage('es')">ES</button>
       </div>
-      <div class="user-avatar">
-        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="18" fill="#E2E8F0"/>
-          <circle cx="18" cy="14" r="6" fill="#94A3B8"/>
-          <path d="M6 30c0-6.627 5.373-12 12-12s12 5.373 12 12" fill="#94A3B8"/>
+      <div class="user-profile-row">
+        <div class="user-avatar">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="18" fill="#E2E8F0"/>
+            <circle cx="18" cy="14" r="6" fill="#94A3B8"/>
+            <path d="M6 30c0-6.627 5.373-12 12-12s12 5.373 12 12" fill="#94A3B8"/>
+          </svg>
+        </div>
+        <div class="user-info">
+          <p class="user-name">{{ userName }}</p>
+          <p class="user-role">{{ userEmail }}</p>
+        </div>
+      </div>
+      <button type="button" class="logout-btn" (click)="logout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
         </svg>
-      </div>
-      <div class="user-info">
-        <p class="user-name">{{ userName }}</p>
-        <p class="user-role">{{ userEmail }}</p>
-      </div>
-      <button class="user-settings" (click)="logout()" [title]="language.t('logout')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>{{ language.t('logout') }}</span>
       </button>
     </div>
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
-    <router-outlet></router-outlet>
+    <div class="content-container">
+      <router-outlet></router-outlet>
+    </div>
   </main>
 </div>

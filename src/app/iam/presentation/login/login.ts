@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule, Router } from '@angular/router';
@@ -7,7 +7,8 @@ import { AuthService } from '../../infrastructure/services/auth.service';
 import { LanguageService } from '../../../shared/language/language.service';
 
 interface DemoAccount {
-  label: string;
+  labelEn: string;
+  labelEs: string;
   roleTag: string;
   email: string;
   password: string;
@@ -31,19 +32,22 @@ export class LoginComponent {
 
   readonly demoAccounts: DemoAccount[] = [
     {
-      label: 'Admin Ops',
+      labelEn: 'Admin Ops',
+      labelEs: 'Admin Ops',
       roleTag: 'ROLE_ADMIN',
       email: 'admin@smartdrop.io',
       password: 'SmartDrop2026!',
     },
     {
-      label: 'Jefe de Hogar',
+      labelEn: 'Home Owner',
+      labelEs: 'Jefe de Hogar',
       roleTag: 'ROLE_USER',
       email: 'demo@smartdrop.io',
       password: 'SmartDrop2026!',
     },
     {
-      label: 'Maestro Cervecero',
+      labelEn: 'Craft Brewer',
+      labelEs: 'Maestro Cervecero',
       roleTag: 'ROLE_BREWER',
       email: 'brewer@bohorquez.pe',
       password: 'SmartDrop2026!',
@@ -54,33 +58,48 @@ export class LoginComponent {
     private authService: AuthService,
     private router: Router,
     public language: LanguageService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   onLogin() {
     this.errorMessage = '';
     this.infoMessage = '';
     if (!this.email || !this.password) {
-      this.errorMessage = 'Por favor, ingresa tu email y contraseña.';
+      this.errorMessage = this.language.text('Please enter your email and password.', 'Por favor, ingresa tu email y contraseña.');
       return;
     }
     this.isLoading = true;
+    this.cdr.detectChanges();
+
     this.authService.login(this.email, this.password).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res && res.requires2FA) {
           if (res.simulatedCode) {
-            this.infoMessage = 'Código OTP enviado a bandeja simulada: ' + res.simulatedCode;
+            this.infoMessage = this.language.text(
+              'OTP code sent to sandbox inbox: ' + res.simulatedCode,
+              'Código OTP enviado a bandeja simulada: ' + res.simulatedCode
+            );
           }
           this.router.navigate(['/2fa-verify'], { queryParams: { email: this.email } });
-        } else if (res) {
+        } else if (res && res.locked) {
+          this.errorMessage = res.message || this.language.text('Account temporarily locked after failed attempts.', 'Cuenta bloqueada temporalmente por intentos fallidos.');
+        } else if (res && res.unauthorized) {
+          this.errorMessage = this.language.text(
+            `Invalid credentials (attempt ${res.attempts}/5 before lockout).`,
+            `Credenciales incorrectas (intento ${res.attempts}/5 antes de bloqueo temporal).`
+          );
+        } else if (res === true) {
           this.router.navigate([this.authService.isAdmin() ? '/app/admin/overview' : '/app/dashboard']);
         } else {
-          this.errorMessage = 'Credenciales incorrectas o usuario no registrado.';
+          this.errorMessage = this.language.text('Invalid credentials or unregistered user.', 'Credenciales incorrectas o usuario no registrado.');
         }
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage = 'Error al comunicarse con el servidor. Por favor intenta de nuevo.';
+        this.errorMessage = this.language.text('Could not reach authentication server.', 'Error al comunicarse con el servidor.');
+        this.cdr.detectChanges();
       }
     });
   }

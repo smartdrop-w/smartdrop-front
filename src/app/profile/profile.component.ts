@@ -20,6 +20,8 @@ export class ProfileComponent implements OnInit {
   confirmNewPassword = '';
   is2FAEnabled = false;
   showDisableWarning = false;
+  securityEvents: any[] = [];
+  isRefreshingSession = false;
   message = '';
   isError = false;
 
@@ -34,6 +36,7 @@ export class ProfileComponent implements OnInit {
     this.currentUser = this.authService.getCurrentUser();
     this.editName = this.currentUser.fullName;
     this.load2FAStatus();
+    this.loadSecurityEvents();
   }
 
   get userInitial(): string {
@@ -185,6 +188,42 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.is2FAEnabled = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  loadSecurityEvents() {
+    const userId = this.currentUser.id || 1;
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/iam/auth/security-events/user/${userId}`).subscribe({
+      next: (events) => {
+        this.securityEvents = events || [];
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.securityEvents = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  rotateSessionToken() {
+    this.isRefreshingSession = true;
+    this.authService.refreshSession().subscribe({
+      next: (ok) => {
+        this.isRefreshingSession = false;
+        if (ok) {
+          this.currentUser = this.authService.getCurrentUser();
+          this.showMessage(this.language.text('Session JWT rotated and previous jti revoked.', 'JWT de sesión rotado y token anterior revocado.'));
+          this.loadSecurityEvents();
+        } else {
+          this.showMessage(this.language.text('No active JWT session available to rotate.', 'No hay una sesión JWT activa para rotar.'), true);
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isRefreshingSession = false;
+        this.showMessage('Could not rotate JWT session.', true);
         this.cdr.detectChanges();
       }
     });

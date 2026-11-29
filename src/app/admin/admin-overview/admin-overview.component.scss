@@ -15,8 +15,14 @@
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
 }
 
 .kpi-card {
@@ -34,7 +40,7 @@
 
 .kpi-label { font-size: 0.82rem; color: #64748b; font-weight: 600; }
 .kpi-value { font-size: 1.7rem; color: #0f172a; }
-.kpi-card small { color: #0284c7; font-weight: 600; font-size: 0.8rem; }
+.kpi-card small { color: #0284c7; font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
 
 .tools-grid {
   display: grid;
@@ -81,6 +87,8 @@
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .result-box, .status-box {
@@ -99,3 +107,24 @@
   border-color: #fecaca;
   color: #b91c1c;
 }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn-danger-outline {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse; text-align: left;
+  th { padding: 10px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 0.82rem; }
+  td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; font-size: 0.86rem; }
+}
+.event-pill { padding: 3px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 0.74rem; font-weight: 700; }
+.empty { text-align: center; color: #94a3b8; font-style: italic; }

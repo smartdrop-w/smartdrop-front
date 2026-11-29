@@ -92,9 +92,23 @@
             <p class="report-name">{{ language.text(r.name) }}</p>
             <p class="report-date">{{ language.text(r.date) }}</p>
           </div>
+          <button class="btn-ghost-sm" *ngIf="r.reportId" (click)="inspectReportMetrics(r)">{{ language.text('Metrics', 'Métricas') }}</button>
           <button class="dl-btn" (click)="downloadReport(r)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
+        </div>
+      </div>
+      <div class="metrics-drawer" *ngIf="selectedReportId">
+        <h4>{{ language.text('Metrics for Report', 'Métricas del Reporte') }} #{{ selectedReportId }}</h4>
+        <div class="inline-form compact-form">
+          <input type="text" [(ngModel)]="newMetric.name" placeholder="Name">
+          <input type="number" step="0.1" [(ngModel)]="newMetric.value" placeholder="Value">
+          <input type="text" [(ngModel)]="newMetric.unit" placeholder="Unit">
+          <button type="button" class="btn-ghost-sm" (click)="addMetricToSelectedReport()">+ {{ language.text('Add', 'Agregar') }}</button>
+        </div>
+        <div class="report-item" *ngFor="let m of selectedReportMetrics">
+          <span>{{ m.name }}</span>
+          <strong>{{ m.value }} {{ m.unit }}</strong>
         </div>
       </div>
       <button class="btn-primary full" (click)="downloadReport()">{{ language.t('downloadCurrentReport') }}</button>
