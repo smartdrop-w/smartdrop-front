@@ -66,7 +66,7 @@
         </div>
 
         <button type="submit" class="btn-primary" [disabled]="isLoading">
-          <span>{{ isLoading ? 'Iniciando sesión...' : language.t('login') }}</span>
+          <span>{{ isLoading ? language.text('Signing in...', 'Iniciando sesión...') : language.t('login') }}</span>
           <span class="material-icons" *ngIf="!isLoading">arrow_forward</span>
           <span class="material-icons rotating" *ngIf="isLoading">sync</span>
         </button>
@@ -86,7 +86,7 @@
                 *ngFor="let account of demoAccounts"
                 (click)="loginWithDemo(account)"
                 [disabled]="isLoading">
-                <strong>{{ account.label }}</strong>
+                <strong>{{ language.text(account.labelEn, account.labelEs) }}</strong>
                 <small>{{ account.email }}</small>
               </button>
             </div>

@@ -41,6 +41,9 @@ export class BillingComponent implements OnInit {
   transactions: Transaction[] = [];
   paymentMethods: PaymentMethod[] = [];
   methodForm: PaymentMethod = this.emptyMethod();
+  plans: any[] = [];
+  subscriptions: any[] = [];
+  invoices: any[] = [];
 
   constructor(
     public language: LanguageService,
@@ -297,6 +300,89 @@ export class BillingComponent implements OnInit {
         this.paymentMethods = [];
         this.cdr.detectChanges();
       }
+    });
+
+    this.loadPlansAndSubscriptions(userId);
+  }
+
+  loadPlansAndSubscriptions(userId: number) {
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/v1/finance/subscriptions/plans`).subscribe({
+      next: (plans) => {
+        this.plans = plans || [];
+        this.cdr.detectChanges();
+      },
+      error: () => { this.plans = []; }
+    });
+
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/v1/finance/subscriptions/user/${userId}`).subscribe({
+      next: (subs) => {
+        this.subscriptions = subs || [];
+        const activeSub = this.subscriptions[0];
+        if (activeSub?.subscriptionId) {
+          this.loadInvoices(activeSub.subscriptionId);
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => { this.subscriptions = []; }
+    });
+  }
+
+  subscribeToPlan(plan: any) {
+    const userId = this.authService.getCurrentUser().id || 1;
+    this.http.post<any>(`${this.authService.apiUrl}/api/v1/finance/subscriptions`, {
+      userId,
+      planId: plan.planId,
+      autoRenew: true
+    }).subscribe({
+      next: (sub) => {
+        this.message = this.language.text(`Subscribed to ${plan.name}.`, `Suscripción activada al plan ${plan.name}.`);
+        this.loadPlansAndSubscriptions(userId);
+        if (sub?.subscriptionId) this.loadInvoices(sub.subscriptionId);
+      },
+      error: () => {
+        this.message = 'Could not create subscription.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  toggleAutoRenew(sub: any) {
+    this.http.put<any>(`${this.authService.apiUrl}/api/v1/finance/subscriptions/${sub.subscriptionId}/auto-renew`, {
+      autoRenew: !sub.autoRenew
+    }).subscribe({
+      next: (updated) => {
+        sub.autoRenew = updated.autoRenew;
+        this.message = this.language.text('Auto-renewal updated.', 'Auto-renovación actualizada.');
+        this.cdr.detectChanges();
+      },
+      error: () => { this.message = 'Could not toggle auto-renew.'; }
+    });
+  }
+
+  paySubscription(sub: any) {
+    const amount = Number(sub.plan?.price || 29.9);
+    const method = this.paymentMethods.find((m) => m.primary)?.type || 'paypal';
+    this.http.post<any>(`${this.authService.apiUrl}/api/v1/finance/payments/charge`, {
+      subscriptionId: sub.subscriptionId,
+      amount,
+      currency: 'USD',
+      method
+    }).subscribe({
+      next: () => {
+        this.message = this.language.text(`Payment of $${amount.toFixed(2)} processed.`, `Pago de $${amount.toFixed(2)} procesado.`);
+        this.loadInvoices(sub.subscriptionId);
+      },
+      error: () => { this.message = 'Payment failed.'; }
+    });
+  }
+
+  private loadInvoices(subscriptionId: number) {
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/v1/finance/payments/subscription/${subscriptionId}/invoices`).subscribe({
+      next: (invs) => {
+        this.invoices = invs || [];
+        this.cdr.detectChanges();
+      },
+      error: () => { this.invoices = []; }
     });
   }
 

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
 import { AuthService } from '../../iam/infrastructure/services/auth.service';
 import { LanguageService } from '../../shared/language/language.service';
 
@@ -43,6 +43,9 @@ export class AdminOverviewComponent implements OnInit {
   strategyError = '';
   isEvaluatingStrategy = false;
 
+  securityEvents: any[] = [];
+  isRevokingJwt = false;
+
   constructor(
     public language: LanguageService,
     private authService: AuthService,
@@ -60,14 +63,15 @@ export class AdminOverviewComponent implements OnInit {
     const base = this.authService.apiUrl;
 
     forkJoin({
-      users: this.http.get<any[]>(`${base}/api/iam/auth/users`).pipe(catchError(() => of([]))),
-      tanks: this.http.get<any[]>(`${base}/api/v1/inventory/tanks`).pipe(catchError(() => of([]))),
-      sensors: this.http.get<any[]>(`${base}/api/v1/inventory/devices`).pipe(catchError(() => of([]))),
-      tickets: this.http.get<any[]>(`${base}/api/v1/support/management/tickets`).pipe(catchError(() => of([]))),
-      incidents: this.http.get<any[]>(`${base}/api/v1/support/management/incidents`).pipe(catchError(() => of([]))),
-      alerts: this.http.get<any[]>(`${base}/api/v1/support/alerts`).pipe(catchError(() => of([]))),
-      routes: this.http.get<any[]>(`${base}/api/v1/planning/routes/routes`).pipe(catchError(() => of([]))),
-      plans: this.http.get<any[]>(`${base}/api/v1/finance/subscriptions/plans`).pipe(catchError(() => of([]))),
+      users: this.http.get<any[]>(`${base}/api/iam/auth/users`).pipe(timeout(3500), catchError(() => of([]))),
+      tanks: this.http.get<any[]>(`${base}/api/v1/inventory/tanks`).pipe(timeout(3500), catchError(() => of([]))),
+      sensors: this.http.get<any[]>(`${base}/api/v1/inventory/devices`).pipe(timeout(3500), catchError(() => of([]))),
+      tickets: this.http.get<any[]>(`${base}/api/v1/support/management/tickets`).pipe(timeout(3500), catchError(() => of([]))),
+      incidents: this.http.get<any[]>(`${base}/api/v1/support/management/incidents`).pipe(timeout(3500), catchError(() => of([]))),
+      alerts: this.http.get<any[]>(`${base}/api/v1/support/alerts`).pipe(timeout(3500), catchError(() => of([]))),
+      routes: this.http.get<any[]>(`${base}/api/v1/planning/routes/routes`).pipe(timeout(3500), catchError(() => of([]))),
+      plans: this.http.get<any[]>(`${base}/api/v1/finance/subscriptions/plans`).pipe(timeout(3500), catchError(() => of([]))),
+      securityEvents: this.http.get<any[]>(`${base}/api/iam/auth/security-events`).pipe(timeout(3500), catchError(() => of([]))),
     }).subscribe((res) => {
       this.kpis = {
         users: res.users.length,
@@ -79,8 +83,32 @@ export class AdminOverviewComponent implements OnInit {
         routes: res.routes.length,
         plans: res.plans.length,
       };
+      this.securityEvents = res.securityEvents || [];
       this.isLoading = false;
       this.cdr.detectChanges();
+    });
+  }
+
+  revokeInspectedJwt(): void {
+    this.jwtError = '';
+    if (!this.tokenToValidate.trim()) {
+      this.jwtError = this.language.text('Paste a JWT token to revoke.', 'Pega un token JWT para revocar.');
+      return;
+    }
+    this.isRevokingJwt = true;
+    this.http.post<any>(`${this.authService.apiUrl}/api/iam/auth/logout`, {
+      token: this.tokenToValidate.trim(),
+    }).subscribe({
+      next: () => {
+        this.isRevokingJwt = false;
+        this.validateJwt();
+        this.loadOverview();
+      },
+      error: () => {
+        this.isRevokingJwt = false;
+        this.jwtError = this.language.text('Could not revoke token.', 'No se pudo revocar el token.');
+        this.cdr.detectChanges();
+      }
     });
   }
 

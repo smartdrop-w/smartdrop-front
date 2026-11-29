@@ -133,4 +133,44 @@
       </div>
     </div>
   </div>
+
+  <div class="card saas-section">
+    <h3>{{ language.text('SaaS Plans, Subscriptions & Invoices', 'Planes SaaS, Suscripción Activa y Facturas') }}</h3>
+    <div class="plans-grid" *ngIf="plans.length > 0">
+      <div class="plan-tile" *ngFor="let plan of plans">
+        <strong>{{ plan.name }}</strong>
+        <p class="plan-price">${{ plan.price }} / {{ plan.duration }}d</p>
+        <small>{{ plan.description }}</small>
+        <button type="button" class="btn-primary sm" (click)="subscribeToPlan(plan)">
+          {{ language.text('Subscribe', 'Suscribirse') }}
+        </button>
+      </div>
+    </div>
+    <p class="empty-note" *ngIf="plans.length === 0">{{ language.text('No SaaS plans available.', 'No hay planes cargados.') }}</p>
+
+    <div class="subs-list" *ngIf="subscriptions.length > 0">
+      <div class="sub-row" *ngFor="let sub of subscriptions">
+        <div>
+          <strong>Sub #{{ sub.subscriptionId }} · {{ sub.plan?.name || ('Plan #' + sub.planId) }}</strong>
+          <small>{{ sub.status }} · {{ sub.startDate }} -> {{ sub.endDate }}</small>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn-ghost-sm" (click)="toggleAutoRenew(sub)">
+            {{ sub.autoRenew ? 'Auto-Renew: ON' : 'Auto-Renew: OFF' }}
+          </button>
+          <button type="button" class="btn-primary sm" (click)="paySubscription(sub)">
+            {{ language.text('Pay Now', 'Pagar Ciclo') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="invoices-list" *ngIf="invoices.length > 0">
+      <h4>{{ language.text('Issued Invoices', 'Facturas Emitidas') }}</h4>
+      <div class="ws-row" *ngFor="let inv of invoices">
+        <span>Invoice #{{ inv.invoiceId }} ({{ inv.issuedAt | date:'shortDate' }})</span>
+        <strong>{{ inv.currency }} {{ inv.total }}</strong>
+      </div>
+    </div>
+  </div>
 </div>

@@ -28,11 +28,14 @@ export class ReportsComponent implements AfterViewInit {
   trendData = [45, 52, 48, 61, 55, 67, 58];
   costData = [189, 145, 210, 167, 195, 178, 156];
 
-  recentReports = [
+  recentReports: Array<{ reportId?: number; name: string; date: string }> = [
     { name: 'Monthly Usage Report', date: 'Generated 2 days ago' },
     { name: 'Cost Analysis Q3', date: 'Generated 1 week ago' },
     { name: 'Efficiency Report', date: 'Generated 2 weeks ago' },
   ];
+  selectedReportMetrics: any[] = [];
+  selectedReportId: number | null = null;
+  newMetric = { name: 'pH', value: 7.2, unit: 'pH' };
 
   constructor(
     public language: LanguageService,
@@ -138,14 +141,39 @@ export class ReportsComponent implements AfterViewInit {
       next: (serverReports) => {
         if (serverReports && serverReports.length > 0) {
           const mapped = serverReports.map(r => ({
+            reportId: r.reportId,
             name: r.title,
-            date: r.createdAt ? new Date(r.createdAt).toLocaleDateString() : 'Persistido en TiDB'
+            date: r.generatedAt ? new Date(r.generatedAt).toLocaleDateString() : 'Persistido en TiDB'
           }));
           this.recentReports = [...mapped, ...this.recentReports.slice(0, 3)];
           this.cdr.detectChanges();
         }
       },
       error: () => {}
+    });
+  }
+
+  inspectReportMetrics(report: { reportId?: number; name: string }) {
+    if (!report.reportId) return;
+    this.selectedReportId = report.reportId;
+    this.http.get<any[]>(`${this.authService.apiUrl}/api/v1/analytics/reports/${report.reportId}/metrics`).subscribe({
+      next: (metrics) => {
+        this.selectedReportMetrics = metrics || [];
+        this.cdr.detectChanges();
+      },
+      error: () => { this.selectedReportMetrics = []; }
+    });
+  }
+
+  addMetricToSelectedReport() {
+    if (!this.selectedReportId || !this.newMetric.name.trim()) return;
+    this.http.post<any>(`${this.authService.apiUrl}/api/v1/analytics/reports/${this.selectedReportId}/metrics`, this.newMetric).subscribe({
+      next: (created) => {
+        this.selectedReportMetrics.push(created);
+        this.message = this.language.text('Metric added to report.', 'Métrica agregada al reporte.');
+        this.cdr.detectChanges();
+      },
+      error: () => { this.message = 'Could not add metric.'; }
     });
   }
 

@@ -69,18 +69,26 @@
       </div>
 
       <div class="tank-list">
+        <p *ngIf="tanks.length === 0" style="color: #94a3b8; font-size: 0.88rem; font-style: italic; margin: 12px 0;">
+          {{ language.text('No tanks registered yet. Click Add Tank to create one.', 'Sin tanques registrados todavía. Usa Agregar Tanque para crear uno.') }}
+        </p>
         <div class="tank-item" *ngFor="let t of tanks; let i = index">
           <div class="tank-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           </div>
           <div class="tank-info">
-            <p class="tank-name">{{ t.name }} <span class="liquid-badge">{{ getLiquidLabel(t.liquidType) }}</span></p>
+            <p class="tank-name">
+              {{ t.name }}
+              <span class="liquid-badge">{{ getLiquidLabel(t.liquidType) }}</span>
+              <span class="liquid-badge" *ngIf="t.tankId && tankStatuses[t.tankId]">{{ tankStatuses[t.tankId].status }}</span>
+            </p>
             <p class="tank-cap">{{ language.t('capacity') }}: {{ t.capacity }}L - {{ language.t('current') }}: {{ t.current }}L</p>
             <div class="tank-bar">
               <div class="tank-fill" [style.width.%]="getLevel(t)" [ngClass]="{ 'low': getLevel(t) < 30 }"></div>
             </div>
             <div class="row-actions">
               <button class="btn-primary-sm" (click)="openConsumptionModal(t)" style="background: #0284c7; color: white; border: none; padding: 5px 12px; border-radius: 4px; font-weight: 600; cursor: pointer;">Consumo</button>
+              <button class="btn-ghost-sm" *ngIf="t.tankId" (click)="checkTankStatus(t)">{{ language.text('Status', 'Estado') }}</button>
               <button class="btn-ghost-sm" (click)="openForm(i)">{{ language.t('edit') }}</button>
               <button class="btn-ghost-sm" (click)="replenish(i)">{{ language.t('refill') }}</button>
               <button class="btn-ghost-sm" (click)="removeTank(i)">{{ language.t('remove') }}</button>
@@ -99,6 +107,13 @@
       <div class="savings-stats">
         <div class="s-row"><span>{{ language.t('costSavings') }}</span><strong>${{ savings | number }}</strong></div>
         <div class="s-row"><span>{{ language.t('fillTimeAverage') }}</span><strong>{{ fillAverage }}</strong></div>
+      </div>
+      <div class="consumptions-box" *ngIf="recentConsumptions.length > 0">
+        <h4>{{ language.text('Recent Consumptions', 'Consumos Recientes') }}</h4>
+        <div class="s-row" *ngFor="let c of recentConsumptions">
+          <span>{{ c.usageContext }}</span>
+          <strong>-{{ c.volumeUsed }} L</strong>
+        </div>
       </div>
     </div>
   </div>

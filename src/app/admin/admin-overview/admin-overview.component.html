@@ -16,32 +16,32 @@
     <a class="kpi-card" routerLink="/app/admin/users">
       <span class="kpi-label">{{ language.text('IAM Users', 'Usuarios IAM') }}</span>
       <strong class="kpi-value">{{ kpis.users }}</strong>
-      <small>{{ language.text('Manage RBAC roles ->', 'Gestionar roles RBAC ->') }}</small>
+      <small>{{ language.text('Manage RBAC roles', 'Gestionar roles RBAC') }} &rarr;</small>
     </a>
     <a class="kpi-card" routerLink="/app/admin/fleet">
       <span class="kpi-label">{{ language.text('Tanks / Sensors', 'Tanques / Sensores') }}</span>
       <strong class="kpi-value">{{ kpis.tanks }} / {{ kpis.sensors }}</strong>
-      <small>{{ language.text('IoT telemetry & thresholds ->', 'Telemetría y umbrales ->') }}</small>
+      <small>{{ language.text('IoT telemetry & thresholds', 'Telemetría y umbrales') }} &rarr;</small>
     </a>
     <a class="kpi-card" routerLink="/app/admin/incidents">
       <span class="kpi-label">{{ language.text('Open Tickets / Incidents', 'Tickets / Incidentes Activos') }}</span>
       <strong class="kpi-value">{{ kpis.openTickets }} / {{ kpis.openIncidents }}</strong>
-      <small>{{ language.text('Triage & resolve ->', 'Atender y resolver ->') }}</small>
+      <small>{{ language.text('Triage & resolve', 'Atender y resolver') }} &rarr;</small>
     </a>
     <a class="kpi-card" routerLink="/app/admin/incidents">
       <span class="kpi-label">{{ language.text('Unresolved Alerts', 'Alertas Sin Resolver') }}</span>
       <strong class="kpi-value">{{ kpis.unresolvedAlerts }}</strong>
-      <small>{{ language.text('Critical queue ->', 'Bandeja crítica ->') }}</small>
+      <small>{{ language.text('Critical queue', 'Bandeja crítica') }} &rarr;</small>
     </a>
     <a class="kpi-card" routerLink="/app/admin/operations">
       <span class="kpi-label">{{ language.text('Logistics Routes', 'Rutas Logísticas') }}</span>
       <strong class="kpi-value">{{ kpis.routes }}</strong>
-      <small>{{ language.text('Dispatch & carriers ->', 'Despacho y transportistas ->') }}</small>
+      <small>{{ language.text('Dispatch & carriers', 'Despacho y transportistas') }} &rarr;</small>
     </a>
     <a class="kpi-card" routerLink="/app/admin/operations">
       <span class="kpi-label">{{ language.text('SaaS Plans', 'Planes SaaS') }}</span>
       <strong class="kpi-value">{{ kpis.plans }}</strong>
-      <small>{{ language.text('Catalog & audit logs ->', 'Catálogo y auditoría ->') }}</small>
+      <small>{{ language.text('Catalog & audit logs', 'Catálogo y auditoría') }} &rarr;</small>
     </a>
   </section>
 
@@ -56,9 +56,14 @@
         <label>Bearer JWT</label>
         <textarea rows="3" [(ngModel)]="tokenToValidate" placeholder="eyJhbGciOi..."></textarea>
       </div>
-      <button type="button" class="btn-primary" (click)="validateJwt()" [disabled]="isValidatingJwt">
-        {{ isValidatingJwt ? language.text('Validating...', 'Validando...') : language.text('Validate Token', 'Validar Token') }}
-      </button>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" (click)="validateJwt()" [disabled]="isValidatingJwt">
+          {{ isValidatingJwt ? language.text('Validating...', 'Validando...') : language.text('Validate Token', 'Validar Token') }}
+        </button>
+        <button type="button" class="btn-danger-outline" (click)="revokeInspectedJwt()" [disabled]="isRevokingJwt">
+          {{ isRevokingJwt ? language.text('Revoking...', 'Revocando...') : language.text('Revoke Token (Blacklist)', 'Revocar Token (Blacklist)') }}
+        </button>
+      </div>
       <div class="status-box error" *ngIf="jwtError">{{ jwtError }}</div>
       <div class="result-box" *ngIf="jwtValidationResult">
         <p><strong>Valid:</strong> {{ jwtValidationResult.valid }} | <strong>User ID:</strong> {{ jwtValidationResult.userId }}</p>
@@ -105,6 +110,33 @@
         <p>{{ strategyResult.message }}</p>
         <p class="muted">{{ strategyResult.recommendedAction }}</p>
       </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ language.text('Live IAM Security Activity Log', 'Bitácora en Vivo de Eventos de Seguridad IAM') }}</h2>
+    <p class="card-desc">{{ language.text(
+      'Tracks authentication, 2FA OTP challenges, brute-force lockouts (423), JWT revocation, and RBAC changes.',
+      'Registra autenticaciones, retos OTP 2FA, bloqueos por fuerza bruta (423), revocación JWT y cambios RBAC.'
+    ) }}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Event</th><th>Email</th><th>Detail</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ev of securityEvents">
+            <td>#{{ ev.eventId }}</td>
+            <td><span class="event-pill">{{ ev.eventType }}</span></td>
+            <td>{{ ev.email }}</td>
+            <td>{{ ev.detail }}</td>
+            <td>{{ ev.timestamp | date:'short' }}</td>
+          </tr>
+          <tr *ngIf="securityEvents.length === 0">
+            <td colspan="5" class="empty">{{ language.text('No security events recorded.', 'Sin eventos registrados.') }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 </div>
