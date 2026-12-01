@@ -23,7 +23,7 @@ export interface PendingTwoFactorState {
   providedIn: 'root',
 })
 export class AuthService {
-  public readonly apiUrl = 'https://smartdrop-backend.onrender.com';
+  public readonly apiUrl = '';
   private readonly currentUserKey = 'smartdrop-current-user-v2';
   private readonly pending2FAKey = 'smartdrop-pending-2fa';
   private readonly defaultEmail = 'smartdrop@gmail.com';
@@ -38,7 +38,7 @@ export class AuthService {
   login(email: string, password: string): Observable<any> {
     const body = { email, password };
     return this.http.post<any>(`${this.apiUrl}/api/iam/auth/login`, body).pipe(
-      timeout(4000),
+      timeout(15000),
       switchMap((res) => {
         if (res && res.requires2FA) {
           const ttl = res.expiresInSeconds ?? 300;
@@ -63,39 +63,6 @@ export class AuthService {
             unauthorized: true,
             attempts: err.error.attempts,
           });
-        }
-        if ((err?.status === 0 || err?.name === 'TimeoutError') && password === 'SmartDrop2026!') {
-          const sandboxUsers: Record<string, SmartDropUser> = {
-            'admin@smartdrop.io': {
-              id: 3,
-              email: 'admin@smartdrop.io',
-              fullName: 'Marco Ochante',
-              isAdmin: true,
-              roles: ['ROLE_ADMIN'],
-              token: 'sandbox.admin.jwt',
-            },
-            'demo@smartdrop.io': {
-              id: 1,
-              email: 'demo@smartdrop.io',
-              fullName: 'Carlos Mendoza',
-              isAdmin: false,
-              roles: ['ROLE_USER'],
-              token: 'sandbox.customer.jwt',
-            },
-            'brewer@bohorquez.pe': {
-              id: 2,
-              email: 'brewer@bohorquez.pe',
-              fullName: 'Lucia Bohorquez',
-              isAdmin: false,
-              roles: ['ROLE_BREWER', 'ROLE_USER'],
-              token: 'sandbox.brewer.jwt',
-            },
-          };
-          const fallbackUser = sandboxUsers[email.trim().toLowerCase()];
-          if (fallbackUser) {
-            localStorage.setItem(this.currentUserKey, JSON.stringify(fallbackUser));
-            return of(true);
-          }
         }
         return of(false);
       })

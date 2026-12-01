@@ -21,13 +21,22 @@ export function resolveMicroserviceUrl(
   url: string,
   protocol: string = typeof window !== 'undefined' ? window.location.protocol : 'http:'
 ): string {
-  if (!USE_AZURE_MICROSERVICES || !url.startsWith(MONOLITH_API_URL)) {
+  if (!USE_AZURE_MICROSERVICES) {
     return url;
   }
 
-  const path = url.slice(MONOLITH_API_URL.length);
+  let path: string | null = null;
+  if (url.startsWith('/')) {
+    path = url;
+  } else if (url.startsWith(MONOLITH_API_URL)) {
+    path = url.slice(MONOLITH_API_URL.length);
+  }
+  if (!path) {
+    return url;
+  }
+
   const match = MICROSERVICE_PORT_RULES.find((rule) =>
-    rule.prefixes.some((prefix) => path.startsWith(prefix))
+    rule.prefixes.some((prefix) => path!.startsWith(prefix))
   );
 
   if (!match) {
